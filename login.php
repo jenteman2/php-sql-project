@@ -1,15 +1,13 @@
 <?php
-$titre = 'Connexion';
+$titre = 'Login';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/header.php';
-
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $mot_de_passe = $_POST['mot_de_passe'] ?? '';
-
     if ($email === '' || $mot_de_passe === '') {
-        $erreurs[] = 'Veuillez saisir votre e-mail et votre mot de passe.';
+        $erreurs[] = 'Please enter your email and password.';
     } else {
         $stmt = $pdo->prepare('SELECT * FROM utilisateurs WHERE email = ?');
         $stmt->execute([$email]);
@@ -30,19 +28,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('/cabinet_medical/patient/profil.php');
             }
         } else {
-            $erreurs[] = 'E-mail ou mot de passe incorrect.';
+            $erreurs[] = 'Incorrect email or password.';
         }
     }
 }
 ?>
-<div class="card">
-    <h1>Connexion</h1>
-    <?php foreach ($erreurs as $e): ?><div class="alert alert-error"><?php echo e($e); ?></div><?php endforeach; ?>
-    <form method="post" class="form-grid">
-        <div><label>E-mail</label><input type="email" name="email" value="<?php echo e($_POST['email'] ?? ''); ?>" required></div>
-        <div><label>Mot de passe</label><input type="password" name="mot_de_passe" required></div>
-        <div><button type="submit">Se connecter</button></div>
-    </form>
-    <p class="small">Comptes de démonstration : admin@cabinet.test / password, medecin1@cabinet.test / password, patient1@cabinet.test / password</p>
+<div class="auth-wrap">
+    <div class="auth-side">
+        <img src="/cabinet_medical/assets/images/doctor-team.jpg" alt="Medical team">
+        <div class="auth-side-content">
+            <h2>Welcome</h2>
+            <p>Access your account to manage appointments and track your healthcare journey.</p>
+        </div>
+    </div>
+    <div class="auth-form">
+        <h1>Login</h1>
+        <p class="subtitle">Log in to your account</p>
+        <?php foreach ($erreurs as $e): ?><div class="alert alert-error"><?php echo e($e); ?></div><?php endforeach; ?>
+        <form method="post" class="form-grid">
+            <div class="form-group"><label>Email</label><input type="email" name="email" value="<?php echo e($_POST['email'] ?? ''); ?>" required placeholder="you@example.com"></div>
+            <div class="form-group"><label>Password</label><input type="password" name="mot_de_passe" required placeholder="Your password"></div>
+            <div><button type="submit">Log in</button></div>
+        </form>
+
+        <p class="small mt-1">No account yet? <a href="/cabinet_medical/inscription.php">Sign up</a></p>
+        <p class="small">Demo: admin@cabinet.test / doctor1@cabinet.test / patient1@cabinet.test — password: <code>password</code></p>
+    </div>
 </div>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

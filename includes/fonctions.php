@@ -1,4 +1,5 @@
 <?php
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -14,8 +15,12 @@ function medecin_par_utilisateur($pdo, $id_utilisateur) {
 }
 
 function creneau_disponible($pdo, $id_medecin, $date_rdv, $heure_rdv, $id_rdv_exclu = null) {
-    $sql = "SELECT COUNT(*) FROM rendez_vous WHERE id_medecin = ? AND date_rdv = ? AND heure_rdv = ? AND statut IN ('En attente','Confirmée')";
-    $params = [$id_medecin, $date_rdv, $heure_rdv];
+    $sql = "SELECT COUNT(*) FROM rendez_vous
+        WHERE id_medecin = ?
+        AND statut IN ('Pending','Confirmed')
+        AND TIMESTAMP(date_rdv, heure_rdv) > DATE_SUB(TIMESTAMP(?, ?), INTERVAL 1 HOUR)
+        AND TIMESTAMP(date_rdv, heure_rdv) < DATE_ADD(TIMESTAMP(?, ?), INTERVAL 1 HOUR)";
+    $params = [$id_medecin, $date_rdv, $heure_rdv, $date_rdv, $heure_rdv];
     if ($id_rdv_exclu) {
         $sql .= ' AND id <> ?';
         $params[] = $id_rdv_exclu;
@@ -24,19 +29,17 @@ function creneau_disponible($pdo, $id_medecin, $date_rdv, $heure_rdv, $id_rdv_ex
     $stmt->execute($params);
     return $stmt->fetchColumn() == 0;
 }
-
 function statuts_rdv() {
-    return ['En attente', 'Confirmée', 'Refusée', 'Annulée', 'Terminée', 'Absent'];
+    return ['Pending', 'Confirmed', 'Refused', 'Cancelled', 'Completed', 'No-show'];
 }
-
 function jour_nom($n) {
-    $jours = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
+    $jours = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
     return $jours[(int)$n] ?? '';
 }
-
 function est_connecte() {
     return isset($_SESSION['user']);
 }
+
 
 function utilisateur() {
     return $_SESSION['user'] ?? null;
